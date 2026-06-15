@@ -20,7 +20,8 @@ id, nome, valor, tipo são atributos/colunas do banco de dados
 function findAllUsuarioRepository(){
         return new Promise((resolve,reject)=>{
             db.all(
-                `SELECT * FROM usuario`,
+                `SELECT * 
+                FROM usuario`,
                 [],
                 (error, rows) => {
                     if(error){
@@ -33,12 +34,28 @@ function findAllUsuarioRepository(){
         });
 };
 
-
+function findUsuarioByIdRepository(id) {
+    return new Promise((resolve, reject) => {
+        db.get(
+            `SELECT
+                *
+            FROM usuario
+            WHERE id = ?`,
+            [id],
+            (error, row) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(row);
+                }
+            }
+        );
+    });
+}
 
 
 function createUsuarioRepository(novoUsuario){
      return new Promise((resolve,reject)=>{
-
 
         const {
            login,
@@ -48,7 +65,7 @@ function createUsuarioRepository(novoUsuario){
         }=novoUsuario;
        
         db.run(
-            `INSERT INTO usuario(login, email, senha , foto)
+            `INSERT INTO usuario(login, email, senha, foto)
             VALUES (?,?,?,?)`,
             [login, email, senha, foto],
             (error) => {
@@ -65,9 +82,61 @@ function createUsuarioRepository(novoUsuario){
     });  
 };
 
+function updateUsuarioRepository(id, usuario) {
+    return new Promise((resolve, reject) => {
+        const {
+            login,
+            email,
+            senha,
+            foto
+        } = usuario;
+
+        db.run(
+            `UPDATE usuario
+            SET login = ?,
+                email = ?,
+                senha = ?,
+                foto = ?
+            WHERE id = ?`,
+            [login, email, senha, foto, id],
+            (error) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve({
+                        id,
+                        ...usuario
+                    });
+                }
+            }
+        )
+    });
+}
+
+function deleteUsuarioRepository(id){
+    return new Promise((resolve,reject)=>{
+        db.run(
+            `DELETE FROM usuario
+            WHERE id = ?`,
+            [id],
+            (error)=>{
+                if(error){
+                    reject(error);
+                } else {
+                    resolve({
+                        message:"Usuário exluido com sucesso."
+                    });
+                }
+            }
+        );
+    });
+}
 
 export default{
     findAllUsuarioRepository,
-    createUsuarioRepository
+    createUsuarioRepository,
+    findUsuarioByIdRepository,
+    updateUsuarioRepository,
+    deleteUsuarioRepository
 }
 
