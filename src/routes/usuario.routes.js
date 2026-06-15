@@ -16,3 +16,5 @@ usuarioRoutes.delete("/usuarios/:id",usuarioController.deleteUsuarioController);
 
 export default usuarioRoutes;
 
+
+
